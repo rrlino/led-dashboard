@@ -10,6 +10,8 @@ Turn a **64 × 64 HUB75 panel** into a desk clock, a build monitor, a pixel art 
 
 Open the [LED Playground](https://rrlino.github.io/led-dashboard/). Choose an animated scene, type a message, draw a sprite or load an image. The simulator processes files locally in the browser. Download the current frame as a 64 × 64 PNG to use in the dashboard gallery. The online version never contacts a physical panel. The USB driver, schedules and HTTP API run in the local app.
 
+Select **Share → Copy link** to send the active scene. Try [a shared orbit](https://rrlino.github.io/led-dashboard/#v1.89.5.0.scenes.orbit). Anyone with the link can open it, make changes and share a new copy. Animations restart on the viewer’s device. The link stores the scene after `#` and includes only the visible 64 × 64 pixels for images. If a chat app cuts off a long image link, send the PNG instead.
+
 ## Run the full dashboard without hardware
 
 Use Python 3.11 or newer, Node.js 22 or 24, npm and Git. On macOS or Linux, run these commands in a terminal.

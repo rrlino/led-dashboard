@@ -7,6 +7,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eraser,
   Gauge,
@@ -19,18 +20,22 @@ import {
   Pencil,
   Play,
   RotateCcw,
+  Share2,
   Sparkles,
   Sun,
   Trash2,
   Type,
   Undo2,
   Upload,
+  X,
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/jetbrains-mono/500.css";
 import { Framebuffer } from "../src/mirror/firmware";
-import { paint, screen, scenes, type Content, type Scene, type Motion } from "./scenes";
+import { paint, screen } from "./scenes";
+import { motions, scenes, type Content, type Scene, type Motion } from "./model";
+import { decodeScene, encodeScene, type SharedScene } from "./share";
 import mark from "./mark.svg";
 import "./style.css";
 
@@ -38,9 +43,20 @@ const repo = "https://github.com/rrlino/led-dashboard";
 const modes = ["scenes", "text", "draw", "photo"] as const;
 const icons = [Images, Type, Pencil, Photo];
 const colors = ["#ff5429", "#ffba28", "#59e384", "#0fd5ef", "#5484ff", "#b171ff", "#ff62b2", "#ffffff"];
-const motions = ["scroll", "bounce", "wave", "zoom"] as const;
 const languages = {
   en: {
+    share: "Share",
+    shareTitle: "Share scene",
+    shareNote: "Anyone with the link can open, edit and share their own copy.",
+    photoNote: "The link includes only the 64 × 64 pixels on the panel. Your original file stays here.",
+    longLink: "Some apps may cut off long links. If that happens, send the PNG instead.",
+    copy: "Copy link",
+    copied: "Link copied!",
+    manual: "Select the link and copy it manually.",
+    send: "Share via…",
+    dismiss: "Close",
+    invalid: "This scene link is incomplete or invalid. Try copying the full link again.",
+    shareError: "Couldn’t create the link. Try a newer browser or download the PNG.",
     docs: "Guide",
     title: "LED Playground",
     subtitle: "Try a scene or make your own on a 64 × 64 LED matrix.",
@@ -76,7 +92,7 @@ const languages = {
     crop: "Fill panel",
     fit: "Fit image",
     upload: "Choose an image",
-    local: "Your image stays in this browser.",
+    local: "Sharing includes only the 64 × 64 preview.",
     change: "Change image",
     drop: "or drop a PNG, JPEG or WebP here",
     error: "Choose a PNG, JPEG or WebP of up to 10 MB.",
@@ -94,6 +110,18 @@ const languages = {
     language: "Mudar para português",
   },
   pt: {
+    share: "Compartilhar",
+    shareTitle: "Compartilhar cena",
+    shareNote: "Quem tiver o link pode abrir, editar e compartilhar a própria cópia.",
+    photoNote: "O link inclui só os 64 × 64 pixels do painel. O arquivo original fica aqui.",
+    longLink: "Alguns apps cortam links longos. Se isso acontecer, envie o PNG.",
+    copy: "Copiar link",
+    copied: "Link copiado!",
+    manual: "Selecione o link e copie manualmente.",
+    send: "Enviar por…",
+    dismiss: "Fechar",
+    invalid: "Link de cena incompleto ou inválido. Tente copiar o link inteiro de novo.",
+    shareError: "Não deu para criar o link. Tente um navegador mais recente ou baixe o PNG.",
     docs: "Guia",
     title: "Simulador LED",
     subtitle: "Escolha uma cena ou crie a sua em 64 × 64 LEDs.",
@@ -129,7 +157,7 @@ const languages = {
     crop: "Preencher",
     fit: "Ajustar",
     upload: "Escolher imagem",
-    local: "A imagem fica só neste navegador.",
+    local: "Ao compartilhar, só a prévia de 64 × 64 vai no link.",
     change: "Trocar imagem",
     drop: "ou solte um PNG, JPEG ou WebP aqui",
     error: "Escolha um PNG, JPEG ou WebP de até 10 MB.",
@@ -252,24 +280,105 @@ function fitPhoto(bitmap: ImageBitmap, fill: boolean) {
   ctx.drawImage(bitmap, (64 - w) / 2, (64 - h) / 2, w, h);
   return ctx.getImageData(0, 0, 64, 64);
 }
-function App() {
+function ShareDialog({
+  url,
+  photo,
+  t,
+  close,
+}: {
+  url: string;
+  photo: boolean;
+  t: typeof languages.en;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback(t.copied);
+    } catch {
+      input.current?.select();
+      setFeedback(t.manual);
+    }
+  }
+  async function send() {
+    try {
+      await navigator.share({ url });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) await copy();
+    }
+  }
+  return (
+    <dialog
+      ref={dialog}
+      onClose={close}
+      aria-labelledby="share-title"
+      onClick={(e) => {
+        if (e.target === dialog.current) dialog.current.close();
+      }}
+    >
+      <div className="share-content">
+        <div className="row">
+          <h2 id="share-title">{t.shareTitle}</h2>
+          <IconButton label={t.dismiss} onClick={() => dialog.current?.close()}>
+            <X />
+          </IconButton>
+        </div>
+        <p>{t.shareNote}</p>
+        {photo && <p>{t.photoNote}</p>}
+        {url.length > 2000 && <p>{t.longLink}</p>}
+        <input
+          ref={input}
+          aria-label={t.shareTitle}
+          readOnly
+          value={url}
+          onFocus={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
+        />
+        <div className="row actions">
+          <button onClick={copy}>
+            {feedback === t.copied ? <Check /> : <Copy />}
+            {t.copy}
+          </button>
+          {typeof navigator.share === "function" && (
+            <button onClick={send}>
+              <Share2 />
+              {t.send}
+            </button>
+          )}
+        </div>
+        <div role="status">{feedback}</div>
+      </div>
+    </dialog>
+  );
+}
+
+function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) {
   const [lang, setLang] = useState(initialLanguage);
   const t = languages[lang];
-  const [mode, setMode] = useState<Content["kind"]>("scenes");
-  const [scene, setScene] = useState<Scene>("sunset");
-  const [brightness, setBrightness] = useState(90),
-    [speed, setSpeed] = useState(1),
-    [glow, setGlow] = useState(true);
+  const start = initial?.content;
+  const [link, setLink] = useState("");
+  const [notice, setNotice] = useState<"invalid" | "shareError" | null>(invalid ? "invalid" : null);
+  const [mode, setMode] = useState<Content["kind"]>(start?.kind ?? "scenes");
+  const [scene, setScene] = useState<Scene>(start?.kind === "scenes" ? start.scene : "sunset");
+  const [brightness, setBrightness] = useState(initial?.brightness ?? 90),
+    [speed, setSpeed] = useState(initial?.speed ?? 1),
+    [glow, setGlow] = useState(initial?.glow ?? true);
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [expanded, setExpanded] = useState(false);
-  const [color, setColor] = useState(colors[0]),
-    [motion, setMotion] = useState<Motion>("scroll"),
-    [message, setMessage] = useState("HELLO WORLD");
-  const [pixels, setPixels] = useState(startArt),
+  const [color, setColor] = useState(start?.kind === "text" ? start.color : colors[0]),
+    [motion, setMotion] = useState<Motion>(start?.kind === "text" ? start.motion : "scroll"),
+    [message, setMessage] = useState(start?.kind === "text" ? start.message : "HELLO WORLD");
+  const [pixels, setPixels] = useState(() => (start?.kind === "draw" ? start.pixels : startArt())),
     [erase, setErase] = useState(false),
     [undo, setUndo] = useState<string[][]>([]);
   const [fill, setFill] = useState(false),
-    [photo, setPhoto] = useState<ImageData | null>(null),
+    [photo, setPhoto] = useState<ImageData | null>(start?.kind === "photo" ? start.photo : null),
     [failed, setFailed] = useState(false);
   const bitmap = useRef<ImageBitmap | null>(null),
     file = useRef<HTMLInputElement>(null);
@@ -346,6 +455,16 @@ function App() {
   }, [expanded]);
   function changeScene(by: number) {
     setScene(scenes[(scenes.indexOf(scene) + by + scenes.length) % scenes.length]);
+  }
+  async function share() {
+    setNotice(null);
+    try {
+      const url = new URL(location.pathname, location.origin);
+      url.hash = await encodeScene({ content, brightness, speed, glow });
+      setLink(url.href);
+    } catch {
+      setNotice("shareError");
+    }
   }
   function save() {
     if (!raw.current) return;
@@ -480,13 +599,22 @@ function App() {
               )}
             </div>
             <small className="engrave">HUB75 · 64 × 64</small>
-            <span className={"led " + (paused && animated ? "idle" : "")} />
+            <span
+              title={!animated ? name : paused ? t.paused : t.live}
+              className={"led " + (paused && animated ? "idle" : "")}
+            />
           </div>
           <div className="transport">
-            <div className="status">
-              <span />
-              {!animated ? name : paused ? t.paused : t.live}
-            </div>
+            <button
+              className="share"
+              aria-label={t.shareTitle}
+              title={t.shareTitle}
+              disabled={mode === "photo" && !photo}
+              onClick={share}
+            >
+              <Share2 />
+              <span>{t.share}</span>
+            </button>
             <div className="row">
               {mode === "scenes" && (
                 <IconButton label={t.prev} onClick={() => changeScene(-1)}>
@@ -523,6 +651,14 @@ function App() {
               </button>
             </div>
           </div>
+          {notice && (
+            <div className="notice" role="alert">
+              {t[notice]}
+              <IconButton label={t.dismiss} onClick={() => setNotice(null)}>
+                <X />
+              </IconButton>
+            </div>
+          )}
         </section>
         <section className="controls" hidden={expanded}>
           <h1>
@@ -662,7 +798,7 @@ function App() {
                   {photo ? t.change : t.upload}
                   <small>{t.drop}</small>
                 </button>
-                {photo && (
+                {photo && bitmap.current && (
                   <div className="tools">
                     {[false, true].map((crop) => (
                       <button
@@ -732,6 +868,7 @@ function App() {
           </section>
         </section>
       </main>
+      {link && <ShareDialog url={link} photo={mode === "photo"} t={t} close={() => setLink("")} />}
       <footer hidden={expanded}>
         <span>{t.project}</span>
         <a href={guide} target="_blank" rel="noreferrer">
@@ -742,4 +879,19 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+async function openScene() {
+  const hash = location.hash;
+  let initial: SharedScene | undefined;
+  let invalid = false;
+  if (hash.startsWith("#v")) {
+    try {
+      initial = await decodeScene(hash);
+    } catch {
+      invalid = true;
+    }
+  }
+  if (location.hash === hash) root.render(<App key={hash} initial={initial} invalid={invalid} />);
+}
+window.addEventListener("hashchange", openScene);
+void openScene();

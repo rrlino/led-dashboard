@@ -1,14 +1,6 @@
 import { Framebuffer, renderFrame } from "../src/mirror/firmware";
 import type { NowBeat, Rgb } from "../src/mirror/types";
-
-export const scenes = ["sunset", "orbit", "matrix", "clock", "fire", "rainbow"] as const;
-export type Scene = (typeof scenes)[number];
-export type Motion = "scroll" | "bounce" | "wave" | "zoom";
-export type Content =
-  | { kind: "scenes"; scene: Scene }
-  | { kind: "text"; message: string; color: string; motion: Motion }
-  | { kind: "draw"; pixels: string[] }
-  | { kind: "photo"; photo: ImageData | null };
+import type { Content } from "./model";
 
 const rgb = (hex: string): Rgb => {
   const n = parseInt(hex.slice(1), 16);

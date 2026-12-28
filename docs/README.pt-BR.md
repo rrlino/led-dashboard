@@ -4,6 +4,8 @@
 
 Experimente seis cenas, escreva uma mensagem ou desenhe com o dedo. Você pode abrir uma imagem local e baixar o resultado em PNG de 64 × 64. O arquivo fica no navegador. Para usar a placa USB, a agenda e a API, instale o painel completo abaixo.
 
+Use **Compartilhar → Copiar link** para enviar a cena atual. Experimente [abrir uma órbita compartilhada](https://rrlino.github.io/led-dashboard/?lang=pt#v1.89.5.0.scenes.orbit). Quem tiver o link pode editar a cena e compartilhar outra cópia. A animação recomeça no aparelho de quem abrir. A cena fica no trecho do link depois de `#`. Para imagens, o link contém só os 64 × 64 pixels visíveis. Se o aplicativo cortar um link longo, envie o PNG.
+
 Monte um relógio de mesa, um placar de builds ou um mural de pixel art. O navegador mostra a rotação das telas e permite trocar as cores, os horários e as transições.
 
 ![Estúdio e prévia do relógio](studio.png)
