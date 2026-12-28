@@ -10,6 +10,12 @@ Monte um relógio de mesa, um placar de builds ou um mural de pixel art. O naveg
 
 ![Estúdio e prévia do relógio](studio.png)
 
+## Galeria da comunidade
+
+[Abra a galeria](https://rrlino.github.io/led-dashboard/?lang=pt#gallery) e clique em **Usar cena**. Uma cópia abre em outra aba. Você pode editar e baixar sem login e sem alterar o original.
+
+Para contribuir, use **Compartilhar → Enviar à galeria**. Dê um nome à cena e confirme que pode compartilhá-la sob a licença MIT. Clique em **Continuar no GitHub**, revise e envie a issue com sua conta. Para imagens grandes, copie a descrição indicada e cole no corpo da issue. A cena e seu usuário ficam públicos no GitHub assim que você envia. Após a aprovação, a cena entra na galeria com seu crédito.
+
 ## Primeiro teste sem placa
 
 No macOS ou Linux, instale Python 3.11 ou superior, Node.js 22 ou 24, npm e Git. No Debian ou Raspberry Pi OS, confira se o pacote `python3-venv` está instalado.

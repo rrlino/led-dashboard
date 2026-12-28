@@ -750,7 +750,7 @@ footer svg {
   .brand img {
     width: 31px;
   }
-  .links a:not(.github),
+  .links a:not(.github, .gallery-link),
   .github svg:last-child {
     display: none;
   }

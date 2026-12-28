@@ -1,6 +1,6 @@
 # LED Dashboard
 
-**[Launch the online simulator](https://rrlino.github.io/led-dashboard/)** · [Português](docs/README.pt-BR.md) · [Hardware](docs/HARDWARE.md) · [HTTP recipes](docs/API.md) · [Contributing](CONTRIBUTING.md)
+**[Launch the online simulator](https://rrlino.github.io/led-dashboard/)** · [Gallery](https://rrlino.github.io/led-dashboard/#gallery) · [Português](docs/README.pt-BR.md) · [Hardware](docs/HARDWARE.md) · [HTTP recipes](docs/API.md) · [Contributing](CONTRIBUTING.md)
 
 Turn a **64 × 64 HUB75 panel** into a desk clock, a build monitor, a pixel art gallery or an alert display. Arrange screens in a browser, then feed them data from your own scripts. The simulator works without a panel or a cloud account.
 
@@ -11,6 +11,12 @@ Turn a **64 × 64 HUB75 panel** into a desk clock, a build monitor, a pixel art 
 Open the [LED Playground](https://rrlino.github.io/led-dashboard/). Choose an animated scene, type a message, draw a sprite or load an image. The simulator processes files locally in the browser. Download the current frame as a 64 × 64 PNG to use in the dashboard gallery. The online version never contacts a physical panel. The USB driver, schedules and HTTP API run in the local app.
 
 Select **Share → Copy link** to send the active scene. Try [a shared orbit](https://rrlino.github.io/led-dashboard/#v1.89.5.0.scenes.orbit). Anyone with the link can open it, make changes and share a new copy. Animations restart on the viewer’s device. The link stores the scene after `#` and includes only the visible 64 × 64 pixels for images. If a chat app cuts off a long image link, send the PNG instead.
+
+## Community gallery
+
+[Browse the gallery](https://rrlino.github.io/led-dashboard/#gallery) and choose **Use scene** to open a copy in a new tab. No account is needed to explore, edit or download. The original stays unchanged.
+
+To contribute, select **Share → Submit to gallery**, name your scene and confirm you can share it under MIT. **Continue to GitHub** prepares a public issue. Review it and submit it with your GitHub account. For a large image, copy the provided description into the issue body. Your scene and GitHub username are public when you submit the issue. Reviewed scenes appear in the gallery with credit. See [moderation](CONTRIBUTING.md#gallery-review) for details.
 
 ## Run the full dashboard without hardware
 

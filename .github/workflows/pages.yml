@@ -5,17 +5,27 @@ on:
     paths:
       - 'frontend/**'
       - '.github/workflows/pages.yml'
+  issues:
+    types: [labeled, unlabeled, edited, deleted, transferred]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: >-
+    ${{ (github.event_name != 'issues' || github.event.label.name == 'gallery-approved' ||
+    contains(github.event.issue.labels.*.name, 'gallery-approved')) && 'pages' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: >-
+      github.event_name != 'issues' || github.event.label.name == 'gallery-approved' ||
+      contains(github.event.issue.labels.*.name, 'gallery-approved')
+    permissions:
+      contents: read
+      issues: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,8 +35,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --prefix frontend
-      - run: node --experimental-strip-types --test frontend/tests/share.test.mjs
+      - run: node --experimental-strip-types --test frontend/tests/*.test.mjs
       - run: npm run build:pages --prefix frontend
+      - name: Collect reviewed community scenes
+        run: node --experimental-strip-types frontend/scripts/gallery.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: frontend/dist-pages

@@ -14,6 +14,7 @@ import {
   Globe2,
   Image as Photo,
   Images,
+  LayoutGrid,
   Maximize,
   Minimize,
   Pause,
@@ -36,15 +37,19 @@ import { Framebuffer } from "../src/mirror/firmware";
 import { paint, screen } from "./scenes";
 import { motions, scenes, type Content, type Scene, type Motion } from "./model";
 import { decodeScene, encodeScene, type SharedScene } from "./share";
+import { Community, SubmitScene } from "./community";
+import { project } from "./submission";
 import mark from "./mark.svg";
 import "./style.css";
 
-const repo = "https://github.com/rrlino/led-dashboard";
+const repo = "https://github.com/" + project;
 const modes = ["scenes", "text", "draw", "photo"] as const;
 const icons = [Images, Type, Pencil, Photo];
 const colors = ["#ff5429", "#ffba28", "#59e384", "#0fd5ef", "#5484ff", "#b171ff", "#ff62b2", "#ffffff"];
 const languages = {
   en: {
+    gallery: "Gallery",
+    submit: "Submit to gallery",
     share: "Share",
     shareTitle: "Share scene",
     shareNote: "Anyone with the link can open, edit and share their own copy.",
@@ -110,6 +115,8 @@ const languages = {
     language: "Mudar para português",
   },
   pt: {
+    gallery: "Galeria",
+    submit: "Enviar à galeria",
     share: "Compartilhar",
     shareTitle: "Compartilhar cena",
     shareNote: "Quem tiver o link pode abrir, editar e compartilhar a própria cópia.",
@@ -283,11 +290,13 @@ function fitPhoto(bitmap: ImageBitmap, fill: boolean) {
 function ShareDialog({
   url,
   photo,
+  submit,
   t,
   close,
 }: {
   url: string;
   photo: boolean;
+  submit: () => void;
   t: typeof languages.en;
   close: () => void;
 }) {
@@ -353,6 +362,10 @@ function ShareDialog({
           )}
         </div>
         <div role="status">{feedback}</div>
+        <button className="gallery-action" onClick={submit}>
+          <LayoutGrid />
+          {t.submit}
+        </button>
       </div>
     </dialog>
   );
@@ -363,6 +376,7 @@ function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) 
   const t = languages[lang];
   const start = initial?.content;
   const [link, setLink] = useState("");
+  const [submission, setSubmission] = useState("");
   const [notice, setNotice] = useState<"invalid" | "shareError" | null>(invalid ? "invalid" : null);
   const [mode, setMode] = useState<Content["kind"]>(start?.kind ?? "scenes");
   const [scene, setScene] = useState<Scene>(start?.kind === "scenes" ? start.scene : "sunset");
@@ -456,12 +470,13 @@ function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) 
   function changeScene(by: number) {
     setScene(scenes[(scenes.indexOf(scene) + by + scenes.length) % scenes.length]);
   }
-  async function share() {
+  async function share(toGallery = false) {
     setNotice(null);
     try {
       const url = new URL(location.pathname, location.origin);
       url.hash = await encodeScene({ content, brightness, speed, glow });
-      setLink(url.href);
+      if (toGallery) setSubmission(url.hash);
+      else setLink(url.href);
     } catch {
       setNotice("shareError");
     }
@@ -543,12 +558,16 @@ function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) 
   );
   return (
     <>
-      <header hidden={expanded}>
+      <header id="simulator" hidden={expanded}>
         <nav>
           <a className="brand" href="./">
             <img src={mark} alt="" /> LED Dashboard
           </a>
           <div className="links">
+            <a className="gallery-link" href="#gallery">
+              <LayoutGrid />
+              {t.gallery}
+            </a>
             <button
               title={t.language}
               aria-label={t.language}
@@ -610,7 +629,7 @@ function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) 
               aria-label={t.shareTitle}
               title={t.shareTitle}
               disabled={mode === "photo" && !photo}
-              onClick={share}
+              onClick={() => share()}
             >
               <Share2 />
               <span>{t.share}</span>
@@ -868,7 +887,25 @@ function App({ initial, invalid }: { initial?: SharedScene; invalid: boolean }) 
           </section>
         </section>
       </main>
-      {link && <ShareDialog url={link} photo={mode === "photo"} t={t} close={() => setLink("")} />}
+      <Community
+        lang={lang}
+        hidden={expanded}
+        disabled={mode === "photo" && !photo}
+        submit={() => share(true)}
+      />
+      {link && (
+        <ShareDialog
+          url={link}
+          photo={mode === "photo"}
+          t={t}
+          close={() => setLink("")}
+          submit={() => {
+            setSubmission(new URL(link).hash);
+            setLink("");
+          }}
+        />
+      )}
+      {submission && <SubmitScene hash={submission} lang={lang} close={() => setSubmission("")} />}
       <footer hidden={expanded}>
         <span>{t.project}</span>
         <a href={guide} target="_blank" rel="noreferrer">
@@ -893,5 +930,8 @@ async function openScene() {
   }
   if (location.hash === hash) root.render(<App key={hash} initial={initial} invalid={invalid} />);
 }
-window.addEventListener("hashchange", openScene);
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#gallery" || location.hash === "#simulator") return;
+  void openScene();
+});
 void openScene();
