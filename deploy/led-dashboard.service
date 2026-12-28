@@ -1,0 +1,14 @@
+[Unit]
+Description=LED Dashboard for a single Interstate 75 W
+
+[Service]
+Type=simple
+WorkingDirectory=%h/led-dashboard
+ExecStart=%h/led-dashboard/.venv/bin/python -m server --device /dev/ttyACM0
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  /* Mirrors tailwind.config.js tokens for plain-CSS consumers. */
+  --brand: theme(colors.brand);
+  --edge: theme(colors.edge);
+  --surface2: theme(colors.surface2);
+  --danger: theme(colors.danger);
+  --warn: theme(colors.warn);
+  --info: theme(colors.info);
+  --night: theme(colors.night);
+}
+
+/* ── Type system ──────────────────────────────────────────
+   Tokens live in tailwind.config.js (fontSize). These are the named roles
+   every tab uses, so the whole app reads as one instrument. */
+@layer components {
+  .t-eyebrow { @apply text-eyebrow uppercase; }
+  .t-meta { @apply text-meta text-muted; }
+  .t-code { @apply font-mono text-meta; }
+  .t-field { @apply text-meta font-medium text-muted; }
+  .t-card-title { @apply text-label text-ink; }
+  .t-page-title { @apply text-title text-ink; }
+  .t-value { @apply font-mono text-[20px] font-semibold leading-7 tracking-[-0.01em] sm:text-value; }
+  .t-hero { @apply font-mono text-[32px] font-semibold leading-9 tracking-[-0.02em] sm:text-hero; }
+  /* "R$" in front of a big number: smaller, lighter. */
+  .t-currency { font-size: 0.6em; font-weight: 400; opacity: 0.7; margin-right: 0.15em; }
+}
+
+/* iOS zooms into inputs under 16px — never on phones. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Respect the OS setting: no pulsing, no sliding. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: theme(colors.panel);
+  color: theme(colors.ink);
+  font-family: theme(fontFamily.sans);
+  font-size: 14px;
+  line-height: 20px;
+  /* Tabular figures everywhere (numbers never jitter) + Inter's straight-l. */
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* pixel-perfect rendering for upscaled 64×64 previews */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ── Hero panel bezel ───────────────────────────────────────
+   Frames the live preview as a physical device: dark inset, soft
+   drop, faint brand glow (restrained — mission control, not disco). */
+.panel-bezel {
+  border-radius: 16px;
+  padding: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    0 0 48px color-mix(in srgb, var(--brand) 7%, transparent);
+}
+
+/* CRT-ish scanline overlay for the hero preview (very subtle). */
+.scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Focus ───────────────────────────────────────────────────
+   Single consistent keyboard ring; mouse users get none. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ── Scrollbars ──────────────────────────────────────────────
+   Thin, dark, unobtrusive. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--edge);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  filter: brightness(1.35);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── Estúdio: transition mini-previews (A → B, looping) ─────
+   Pure CSS so they animate even before the mirror supports transitions.
+   prefers-reduced-motion (above) freezes them on tile A. */
+.tr-thumb { position: relative; overflow: hidden; }
+.tr-thumb > .tr-a, .tr-thumb > .tr-b { position: absolute; inset: 0; animation-duration: 2.8s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.tr-push > .tr-a { animation-name: tr-push-a; }
+.tr-push > .tr-b { animation-name: tr-push-b; }
+.tr-slide > .tr-a { animation-name: tr-hold; }
+.tr-slide > .tr-b { animation-name: tr-push-b; }
+.tr-fade > .tr-a { animation-name: tr-fade-a; }
+.tr-fade > .tr-b { animation-name: tr-fade-b; }
+.tr-wipe > .tr-a { animation-name: tr-hold; }
+.tr-wipe > .tr-b { animation-name: tr-wipe-b; }
+.tr-cut > .tr-a { animation-name: tr-hold; }
+.tr-cut > .tr-b { animation-name: tr-cut-b; animation-timing-function: steps(1, end); }
+@keyframes tr-hold { 0%, 100% { transform: none; } }
+@keyframes tr-push-a { 0%, 40% { transform: translateX(0); } 62%, 100% { transform: translateX(-100%); } }
+@keyframes tr-push-b { 0%, 40% { transform: translateX(100%); } 62%, 100% { transform: translateX(0); } }
+@keyframes tr-fade-a { 0%, 40% { opacity: 1; } 62%, 100% { opacity: 0; } }
+@keyframes tr-fade-b { 0%, 40% { opacity: 0; } 62%, 100% { opacity: 1; } }
+@keyframes tr-wipe-b { 0%, 40% { clip-path: inset(0 100% 0 0); } 62%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes tr-cut-b { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tr-thumb > .tr-b { opacity: 0 !important; }
+}

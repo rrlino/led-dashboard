@@ -1,0 +1,9 @@
+{
+  "style": {"transition": "fade", "trans_ms": 450, "slot_ms": 5500},
+  "slides": [
+    {"kind": "clock", "bg": {"mode": "stars", "color": [117, 153, 255], "dim": 52}},
+    {"kind": "text", "label": "HELLO", "text": "PIXELS", "context": "64 x 64", "icon": "heart", "color": [255, 164, 80], "bg": {"mode": "waves", "color": [38, 180, 218], "dim": 42}},
+    {"kind": "metric", "metric": "builds", "goal": 100, "icon": "target", "color": [63, 238, 176]},
+    {"kind": "metric", "metric": "disk", "icon": "chart", "spark": true, "color": [159, 140, 255]}
+  ]
+}
