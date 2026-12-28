@@ -20,3 +20,7 @@ For live web changes, start `.venv/bin/python -m server --mock` and run `npm run
 Keep the browser mirror in `frontend/src/mirror` in sync with drawing changes in `led/animator.py`. Test with synthetic events and images you created or have permission to share. Add a regression test for fixes where possible.
 
 Please report security issues privately through GitHub's private vulnerability reporting feature if available. Do not post credentials or private logs in an issue.
+
+## Online playground
+
+The GitHub Pages site in `frontend/playground` imports the TypeScript renderer directly. It must work without a server API. Use `npm run build:pages --prefix frontend`, then `python3 -m http.server 8080 --bind 127.0.0.1 -d frontend/dist-pages` and open [the preview](http://127.0.0.1:8080/). Check both languages, touch drawing, image import and PNG download. The Pages workflow publishes only `frontend/dist-pages`.

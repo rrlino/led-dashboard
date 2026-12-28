@@ -1,5 +1,9 @@
 # LED Dashboard em português
 
+**[Abrir o simulador online](https://rrlino.github.io/led-dashboard/?lang=pt)**
+
+Experimente seis cenas, escreva uma mensagem ou desenhe com o dedo. Você pode abrir uma imagem local e baixar o resultado em PNG de 64 × 64. O arquivo fica no navegador. Para usar a placa USB, a agenda e a API, instale o painel completo abaixo.
+
 Monte um relógio de mesa, um placar de builds ou um mural de pixel art. O navegador mostra a rotação das telas e permite trocar as cores, os horários e as transições.
 
 ![Estúdio e prévia do relógio](studio.png)
